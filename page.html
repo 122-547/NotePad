@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Блокнот</title>
+    <style>
+        body {
+            background-color: black;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            height: 100vh;
+            box-sizing: border-box;
+        }
+        textarea {
+            width: 100%;
+            max-width: 800px;
+            flex-grow: 1;
+            background-color: #111;
+            color: white;
+            border: 1px solid #333;
+            padding: 15px;
+            font-size: 16px;
+            font-family: monospace;
+            resize: none;
+            outline: none;
+            box-sizing: border-box;
+        }
+        button {
+            margin-top: 15px;
+            width: 100%;
+            max-width: 800px;
+            padding: 12px;
+            background-color: #222;
+            color: white;
+            border: 1px solid #444;
+            font-size: 16px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        button:hover {
+            background-color: #333;
+        }
+    </style>
+</head>
+<body>
+
+    <textarea id="editor" placeholder="Начните писать здесь..."></textarea>
+    <button id="saveBtn">Сохранить</button>
+
+    <script>
+        const editor = document.getElementById('editor');
+        const saveBtn = document.getElementById('saveBtn');
+
+        // Загрузка текста при открытии страницы
+        async function loadText() {
+            try {
+                const response = await fetch('/api/text');
+                const data = await response.json();
+                editor.value = data.text;
+            } catch (err) {
+                console.error('Ошибка загрузки:', err);
+            }
+        }
+
+        // Сохранение текста при нажатии кнопки
+        saveBtn.addEventListener('click', async () => {
+            saveBtn.textContent = 'Сохранение...';
+            try {
+                const response = await fetch('/api/text', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ text: editor.value })
+                });
+                if (response.ok) {
+                    saveBtn.textContent = 'Сохранено!';
+                    setTimeout(() => saveBtn.textContent = 'Сохранить', 1500);
+                }
+            } catch (err) {
+                console.error('Ошибка сохранения:', err);
+                saveBtn.textContent = 'Ошибка!';
+            }
+        });
+
+        // Запускаем загрузку данных
+        loadText();
+    </script>
+</body>
+</html>
